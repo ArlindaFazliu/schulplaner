@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFB StudyFlow – Smart Schulplaner</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#D2F36E",
+                        gold: "#EAB308",
+                        accent: "#84CC16",
+                        "background-dark": "#8b7f66",
+                        "surface-dark": "#2d2a26"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        display: ["Be Vietnam Pro", "sans-serif"]
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-morph {
+                background: rgba(255, 255, 255, 0.22);
+                backdrop-filter: blur(24px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .neon-border-purple {
+                box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.4), 0 0 20px rgba(168, 85, 247, 0.3);
+            }
+            .neon-text-gold {
+                text-shadow: 0 0 10px rgba(234, 179, 8, 0.5);
+            }
+            .grain-overlay {
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+                opacity: 0.03;
+                pointer-events: none;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 20px 60px rgba(234, 179, 8, 0.12);
+            }
+            .nav-active {
+                color: #D2F36E !important;
+                border-bottom-color: #D2F36E !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-slate-900 font-sans selection:bg-primary/30 selection:text-white overflow-x-hidden">
+    <div class="fixed inset-0 grain-overlay z-[9999]"></div>
+
+    <header class="fixed top-0 w-full z-[100] glass-morph border-b border-white/10">
+        <div class="max-w-[1536px] mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-3xl bg-gradient-to-br from-primary to-gold flex items-center justify-center shadow-[0_0_20px_rgba(234,179,8,0.2)]">
+                        <span class="material-symbols-outlined text-black text-2xl">school</span>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-2xl font-black uppercase tracking-tighter">IFB StudyFlow</p>
+                        <p class="text-xs uppercase tracking-[0.3em] text-slate-600">Smart Schulplaner</p>
+                    </div>
+                </div>
+                <nav class="hidden xl:flex items-center gap-8">
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-primary border-b-2 border-primary pb-1" data-tab="overview">Übersicht</button>
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-slate-600 hover:text-slate-900 transition" data-tab="plan">Plan</button>
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-slate-600 hover:text-slate-900 transition" data-tab="tasks">Aufgaben</button>
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-slate-600 hover:text-slate-900 transition" data-tab="grades">Noten</button>
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-slate-600 hover:text-slate-900 transition" data-tab="tools">Tools</button>
+                    <button class="nav-item text-[11px] font-black uppercase tracking-[0.25em] text-slate-600 hover:text-slate-900 transition" data-tab="assistant">Assistent</button>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="w-12 h-12 rounded-full glass-morph flex items-center justify-center text-slate-700 hover:text-slate-900 transition">
+                    <span class="material-symbols-outlined text-xl">notifications</span>
+                </button>
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-white/10 to-white/5 border border-white/20 flex items-center justify-center text-slate-900 text-xl">A</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-24">
+        <section id="overview" class="tab-section max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-12 gap-10">
+                <div class="col-span-12 lg:col-span-7">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-tr from-primary via-transparent to-gold opacity-30 blur-2xl group-hover:opacity-50 transition-opacity"></div>
+                        <div class="relative rounded-[40px] overflow-hidden border border-white/10 neon-border-purple aspect-[16/10]">
+                            <img alt="Schulplaner Hero" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                            <div class="absolute bottom-12 left-12 space-y-4">
+                                <span class="px-4 py-1.5 glass-morph rounded-full text-[10px] font-black uppercase tracking-widest text-gold border border-gold/30">Schulplaner</span>
+                                <h1 class="text-6xl font-black uppercase tracking-tight leading-none text-white">Dein Schulalltag <span class="text-primary neon-text-gold">smart organisiert</span></h1>
+                                <p class="max-w-xl text-white/70 text-sm">Stundenplan, Aufgaben, Notizen und Lernhilfe in einer modernen Oberfläche. Alles direkt im Browser.</p>
+                                <div class="flex gap-4 pt-4">
+                                    <button id="start-now" class="px-8 py-4 bg-primary text-black text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:scale-105 transition shadow-[0_10px_30px_rgba(234,179,8,0.25)]">Jetzt starten</button>
+                                    <button id="more-info" class="px-8 py-4 glass-morph text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-white/10 transition text-white">Mehr ansehen</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 lg:col-span-5 flex flex-col gap-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 neon-border-purple card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-4">Heute im Blick</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-3xl bg-primary/10 text-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-2xl">schedule</span>
+                                </div>
+                                <div>
+                                    <p class="font-black" id="overview-hours">5 Stunden</p>
+                                    <p class="text-slate-600 text-sm">Dein Stundenplan für heute</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-3xl bg-gold/10 text-gold flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-2xl">assignment</span>
+                                </div>
+                                <div>
+                                    <p class="font-black" id="overview-tasks">3 Aufgaben</p>
+                                    <p class="text-slate-600 text-sm">Bald fällig: Mathe, Deutsch, Englisch</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-3xl bg-accent/10 text-accent flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-2xl">grade</span>
+                                </div>
+                                <div>
+                                    <p class="font-black" id="overview-average">Durchschnitt 2,1</p>
+                                    <p class="text-slate-600 text-sm">Aktuelle Leistung im Überblick</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-4">Fokus & Gewohnheiten</h3>
+                        <div class="space-y-4">
+                            <div class="rounded-[28px] bg-black/10 p-5">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">Fokusmodus</p>
+                                <p class="font-black text-lg text-slate-900" id="overview-focus">Pomodoro bereit</p>
+                            </div>
+                            <div class="rounded-[28px] bg-black/10 p-5">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">Gewohnheiten heute</p>
+                                <p class="font-black text-lg text-slate-900" id="overview-habits">0 von 0 erledigt</p>
+                            </div>
+                            <button id="open-tools" class="w-full bg-primary text-black font-semibold py-3 rounded-2xl hover:scale-105 transition">Tools öffnen</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-4">Kommende Abgabe</h3>
+                        <div class="space-y-4" id="overview-next-deadline"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="plan" class="tab-section hidden max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-1 xl:grid-cols-7 gap-8">
+                <div class="xl:col-span-5 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Stundenplan</h2>
+                                <p class="text-slate-600 mt-2">Ändere deinen Plan und füge neue Stunden hinzu.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">calendar_month</span>
+                        </div>
+                        <div id="schedule-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Notizen</h2>
+                                <p class="text-slate-600 mt-2">Schreibe dir eigene Notizen.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">note</span>
+                        </div>
+                        <div class="space-y-4">
+                            <textarea id="note-input" placeholder="Deine Notiz..." class="w-full bg-white/80 border border-slate-300 rounded px-4 py-4 text-sm text-slate-900 focus:outline-none focus:border-primary h-28"></textarea>
+                            <button id="add-note" class="w-full bg-gold text-black font-semibold py-3 rounded-2xl hover:scale-105 transition">Notiz speichern</button>
+                            <div id="note-list" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-2 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Neuen Stundenplan-Eintrag</h3>
+                        <div class="space-y-4">
+                            <select id="new-schedule-day" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                                <option value="Montag">Montag</option>
+                                <option value="Dienstag">Dienstag</option>
+                                <option value="Mittwoch">Mittwoch</option>
+                                <option value="Donnerstag">Donnerstag</option>
+                                <option value="Freitag">Freitag</option>
+                            </select>
+                            <input id="new-schedule-time" type="time" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                            <input id="new-schedule-subject" type="text" placeholder="Fach" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                            <input id="new-schedule-room" type="text" placeholder="Raum" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                            <button id="add-schedule" class="w-full bg-primary text-black font-semibold py-3 rounded-2xl hover:scale-105 transition">Eintrag hinzufügen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tasks" class="tab-section hidden max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-1 xl:grid-cols-8 gap-8">
+                <div class="xl:col-span-5 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Aufgaben</h2>
+                                <p class="text-slate-600 mt-2">Verwalte deine Hausaufgaben und markiere sie als erledigt.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">task_alt</span>
+                        </div>
+                        <div id="task-list" class="space-y-4"></div>
+                    </div>
+                </div>
+                <div class="xl:col-span-3">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Neue Aufgabe hinzufügen</h3>
+                        <div class="space-y-4">
+                            <input id="new-task-title" type="text" placeholder="Titel" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                            <textarea id="new-task-detail" placeholder="Beschreibung" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary h-28"></textarea>
+                            <input id="new-task-date" type="date" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                            <button id="add-task" class="w-full bg-primary text-black font-semibold py-3 rounded-2xl hover:scale-105 transition">Hinzufügen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="grades" class="tab-section hidden max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-1 xl:grid-cols-8 gap-8">
+                <div class="xl:col-span-5 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Noten</h2>
+                                <p class="text-slate-600 mt-2">Behalte deinen Notenspiegel im Blick.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">grade</span>
+                        </div>
+                        <div id="grade-list" class="space-y-4"></div>
+                    </div>
+                </div>
+                <div class="xl:col-span-3">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Statistik</h3>
+                        <div class="space-y-4">
+                            <div class="rounded-[28px] bg-gradient-to-br from-primary/20 to-white/5 p-6">
+                                <p class="text-xs uppercase tracking-[0.3em] text-slate-600 mb-2">Durchschnitt</p>
+                                <p id="grade-average" class="text-5xl font-black text-primary">2,1</p>
+                            </div>
+                            <div class="rounded-[28px] bg-black/20 p-6">
+                                <p class="text-xs uppercase tracking-[0.3em] text-gold mb-2">Trend</p>
+                                <p class="font-black text-lg text-accent flex items-center gap-2">
+                                    <span class="material-symbols-outlined">trending_up</span>Aufwärtstrend
+                                </p>
+                            </div>
+                            <div class="rounded-[28px] bg-black/20 p-6">
+                                <p class="text-xs uppercase tracking-[0.3em] text-gold mb-2">Nächstes Ziel</p>
+                                <p class="font-black text-lg">1,9 im nächsten Zeugnis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tools" class="tab-section hidden max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-1 xl:grid-cols-8 gap-8">
+                <div class="xl:col-span-5 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Fokus-Timer</h2>
+                                <p class="text-slate-600 mt-2">Nutze Pomodoro für konzentrierte Lernphasen.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">timer</span>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="rounded-[28px] bg-black/10 p-8 text-center">
+                                <p class="text-xs uppercase tracking-[0.3em] text-slate-500 mb-4">Aktuelle Session</p>
+                                <p id="timer-label" class="text-3xl font-black text-slate-900 mb-4">Lernphase</p>
+                                <p id="timer-display" class="text-6xl font-black text-primary">25:00</p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <button class="timer-mode rounded-3xl bg-white/80 py-3 uppercase text-xs font-black tracking-[0.2em]" data-mode="study">Lernen</button>
+                                <button class="timer-mode rounded-3xl bg-white/80 py-3 uppercase text-xs font-black tracking-[0.2em]" data-mode="shortBreak">Pause</button>
+                                <button class="timer-mode rounded-3xl bg-white/80 py-3 uppercase text-xs font-black tracking-[0.2em]" data-mode="longBreak">Lang</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <button id="start-timer" class="rounded-2xl bg-primary text-black py-3 font-semibold hover:scale-105 transition">Start</button>
+                                <button id="pause-timer" class="rounded-2xl bg-gold text-black py-3 font-semibold hover:scale-105 transition">Pause</button>
+                                <button id="reset-timer" class="rounded-2xl bg-white/80 text-slate-900 py-3 font-semibold hover:scale-105 transition">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Habit-Tracker</h2>
+                                <p class="text-slate-600 mt-2">Verfolge tägliche Lerngewohnheiten.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">checklist_rtl</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex gap-3">
+                                <input id="new-habit-name" type="text" placeholder="Neue Gewohnheit" class="w-full bg-white/80 border border-slate-300 rounded px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-primary">
+                                <button id="add-habit" class="rounded-2xl bg-primary text-black py-3 px-4 font-semibold hover:scale-105 transition">Hinzufügen</button>
+                            </div>
+                            <div id="habit-list" class="space-y-3"></div>
+                            <button id="reset-habits" class="w-full bg-white/80 text-slate-900 py-3 rounded-2xl hover:bg-white/90 transition">Gewohnheiten zurücksetzen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-3 space-y-8">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Deadline-Countdown</h3>
+                        <div id="deadline-list" class="space-y-4"></div>
+                    </div>
+
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button id="complete-all-tasks" class="w-full bg-primary text-black py-3 rounded-2xl hover:scale-105 transition">Alle Aufgaben als erledigt markieren</button>
+                            <button id="clear-completed-tasks" class="w-full bg-gold text-black py-3 rounded-2xl hover:scale-105 transition">Erledigte Aufgaben löschen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="assistant" class="tab-section hidden max-w-[1536px] mx-auto px-8 py-12">
+            <div class="grid grid-cols-1 xl:grid-cols-8 gap-8">
+                <div class="xl:col-span-5">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <div class="flex items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-4xl font-black uppercase tracking-tight">Lern-Assistent</h2>
+                                <p class="text-slate-600 mt-2">Stell Fragen zu Fächern, Hausaufgaben oder Lernstrategien.</p>
+                            </div>
+                            <span class="material-symbols-outlined text-5xl text-white/20">smart_toy</span>
+                        </div>
+                        <div class="space-y-6">
+                            <textarea id="assistant-question" placeholder="Frag mich etwas zu Mathe, Deutsch, Biologie, Prüfungsvorbereitung..." class="w-full bg-white/80 border border-slate-300 rounded px-4 py-4 text-sm text-slate-900 focus:outline-none focus:border-primary h-32"></textarea>
+                            <button id="ask-assistant" class="w-full bg-primary text-black font-semibold py-3 rounded-2xl hover:scale-105 transition">Frage stellen</button>
+                            <div id="assistant-response" class="rounded-[28px] bg-white/80 p-6 border border-slate-200 min-h-[150px] text-slate-900">
+                                <p class="text-slate-500">Hier erscheint die Antwort deines Lern-Assistenten.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="xl:col-span-3">
+                    <div class="glass-morph rounded-[32px] border border-white/10 p-8 card-hover">
+                        <h3 class="text-sm font-black uppercase tracking-[0.3em] text-gold mb-6">Beispielfragen</h3>
+                        <div class="space-y-3">
+                            <button class="assistant-suggestion w-full text-left rounded-3xl bg-white/80 px-5 py-3 text-slate-900 hover:bg-primary/10 transition" data-suggestion="Was hilft mir bei der Matheprüfung?">Was hilft mir bei der Matheprüfung?</button>
+                            <button class="assistant-suggestion w-full text-left rounded-3xl bg-white/80 px-5 py-3 text-slate-900 hover:bg-primary/10 transition" data-suggestion="Wie lerne ich besser für Deutsch?">Wie lerne ich besser für Deutsch?</button>
+                            <button class="assistant-suggestion w-full text-left rounded-3xl bg-white/80 px-5 py-3 text-slate-900 hover:bg-primary/10 transition" data-suggestion="Gib mir einen Tipp für Biologie lernen.">Gib mir einen Tipp für Biologie lernen.</button>
+                            <button class="assistant-suggestion w-full text-left rounded-3xl bg-white/80 px-5 py-3 text-slate-900 hover:bg-primary/10 transition" data-suggestion="Wie organisiere ich meine Hausaufgaben?">Wie organisiere ich meine Hausaufgaben?</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const schedule = JSON.parse(localStorage.getItem("studyflowSchedule")) || [
+            { day: "Montag", time: "08:00", subject: "Mathematik", room: "204" },
+            { day: "Montag", time: "10:00", subject: "Deutsch", room: "105" },
+            { day: "Dienstag", time: "09:00", subject: "Englisch", room: "302" },
+            { day: "Dienstag", time: "11:00", subject: "Biologie", room: "108" },
+            { day: "Mittwoch", time: "08:00", subject: "Geschichte", room: "210" },
+            { day: "Mittwoch", time: "12:00", subject: "Kunst", room: "119" },
+            { day: "Donnerstag", time: "08:00", subject: "Physik", room: "111" },
+            { day: "Freitag", time: "09:00", subject: "Englisch", room: "302" },
+            { day: "Freitag", time: "11:00", subject: "Musik", room: "201" }
+        ];
+
+        const grades = [
+            { subject: "Mathematik", grade: 2.5 },
+            { subject: "Deutsch", grade: 1.8 },
+            { subject: "Englisch", grade: 2.2 },
+            { subject: "Biologie", grade: 2.0 }
+        ];
+
+        let tasks = JSON.parse(localStorage.getItem("studyflowTasks")) || [
+            { title: "Mathematik: Kapitel 5 Aufgaben", detail: "Seite 45-47, Aufgaben 1-10", due: "2025-03-13", done: false },
+            { title: "Deutsch: Gedichtanalyse", detail: "Analyse von 3 modernen Gedichten", due: "2025-03-11", done: false },
+            { title: "Englisch: Essay schreiben", detail: "500 Wörter zum Thema Technology", due: "2025-03-14", done: true }
+        ];
+
+        let notes = JSON.parse(localStorage.getItem("studyflowNotes")) || [
+            { text: "Lektüre für Geschichte einplanen", createdAt: "2025-03-09 09:00" }
+        ];
+
+        let habits = JSON.parse(localStorage.getItem("studyflowHabits")) || [
+            { name: "Vokabeln wiederholen", done: false },
+            { name: "Schulplan checken", done: false },
+            { name: "Kurze Pause machen", done: false }
+        ];
+
+        let timerState = JSON.parse(localStorage.getItem("studyflowTimer")) || {
+            mode: "study",
+            minutes: 25,
+            seconds: 0,
+            running: false,
+            cycles: 0
+        };
+
+        let timerInterval = null;
+
+        const assistantResponses = [
+            {
+                patterns: ["mathe", "mathematik", "algebra", "formeln", "geom"],
+                answer: "Mathe klappt am besten mit Übung: Wiederhole Formeln, löse Beispielaufgaben und nutze Karteikarten für Begriffe."
+            },
+            {
+                patterns: ["deutsch", "aufsatz", "grammatik", "gedicht", "textanalyse"],
+                answer: "Für Deutsch hilft dir eine klare Struktur: Einleitung, Hauptteil und Schluss. Bei Textanalyse: zuerst den Text verstehen, dann Zitate nutzen."
+            },
+            {
+                patterns: ["englisch", "vokabel", "essay", "grammar"],
+                answer: "Englisch lernst du am besten mit kurzen täglichen Übungen. Schreibe Vokabeln auf und nutze englische Texte oder Videos."
+            },
+            {
+                patterns: ["biologie", "bio", "zelle", "fotosynthese", "atmung"],
+                answer: "In Biologie ist Visualisieren stark: Zeichne Zellen, merk dir Schlüsselbegriffe und erkläre Konzepte in eigenen Worten."
+            },
+            {
+                patterns: ["prüfung", "test", "klassenarbeit", "abschluss"],
+                answer: "Zur Prüfungsvorbereitung stelle dir Fragen selbst oder arbeite alte Aufgaben durch. Teile die Zeit in kurze Lernphasen ein."
+            },
+            {
+                patterns: ["hausaufgabe", "aufgabe", "projekt"],
+                answer: "Teile große Aufgaben in kleine Schritte auf. Plane feste Lernzeiten und hake jeden Schritt ab, sobald er erledigt ist."
+            },
+            {
+                patterns: ["motivation", "lernen", "konzentrieren", "fokus"],
+                answer: "Fokus entsteht durch klare Ziele und kleine Pausen. Nutze den Pomodoro-Timer, um konzentriert zu arbeiten."
+            }
+        ];
+
+        function saveData() {
+            localStorage.setItem("studyflowTasks", JSON.stringify(tasks));
+            localStorage.setItem("studyflowSchedule", JSON.stringify(schedule));
+            localStorage.setItem("studyflowNotes", JSON.stringify(notes));
+            localStorage.setItem("studyflowHabits", JSON.stringify(habits));
+            localStorage.setItem("studyflowTimer", JSON.stringify(timerState));
+        }
+
+        function updateNav(tab) {
+            document.querySelectorAll(".nav-item").forEach(button => {
+                if (button.dataset.tab === tab) {
+                    button.classList.add("nav-active");
+                    button.classList.remove("text-slate-600");
+                } else {
+                    button.classList.remove("nav-active");
+                    button.classList.add("text-slate-600");
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab-section").forEach(section => section.classList.add("hidden"));
+            document.getElementById(tabName).classList.remove("hidden");
+            updateNav(tabName);
+            if (tabName === "tools") {
+                renderTimer();
+                renderHabits();
+                renderCountdowns();
+            }
+            if (tabName === "assistant") {
+                renderAssistantHints();
+            }
+        }
+
+        function formatDate(dateString) {
+            const options = { day: "2-digit", month: "2-digit", year: "numeric" };
+            return new Date(dateString).toLocaleDateString("de-DE", options);
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById("schedule-grid");
+            container.innerHTML = "";
+            const days = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"];
+            days.forEach(day => {
+                const dayItems = schedule.filter(item => item.day === day).sort((a, b) => a.time.localeCompare(b.time));
+                const card = document.createElement("div");
+                card.className = "rounded-[28px] bg-white/80 p-5 border border-slate-200";
+                card.innerHTML = `
+                    <p class="text-xs uppercase tracking-[0.3em] text-gold mb-4">${day}</p>
+                    <div class="space-y-3">
+                        ${dayItems.map(item => `
+                            <div class="bg-black/20 rounded-3xl p-4">
+                                <div class="flex items-center justify-between gap-4">
+                                    <div>
+                                        <p class="text-primary font-black">${item.time}</p>
+                                        <p class="font-semibold text-slate-900">${item.subject}</p>
+                                        <p class="text-slate-600 text-xs mt-1">Raum ${item.room}</p>
+                                    </div>
+                                    <div class="flex gap-2 items-center">
+                                        <button data-index="${schedule.indexOf(item)}" class="edit-schedule text-slate-700 hover:text-slate-900">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button data-index="${schedule.indexOf(item)}" class="delete-schedule text-slate-700 hover:text-slate-900">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join("")}
+                        ${dayItems.length === 0 ? "<p class='text-slate-600 text-sm'>Keine Einträge</p>" : ""}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.querySelectorAll(".delete-schedule").forEach(button => {
+                button.addEventListener("click", () => {
+                    const index = Number(button.dataset.index);
+                    schedule.splice(index, 1);
+                    saveData();
+                    renderSchedule();
+                });
+            });
+
+            document.querySelectorAll(".edit-schedule").forEach(button => {
+                button.addEventListener("click", () => {
+                    const index = Number(button.dataset.index);
+                    const entry = schedule[index];
+                    const newTime = prompt("Neue Uhrzeit", entry.time);
+                    if (!newTime) return;
+                    const newSubject = prompt("Neues Fach", entry.subject);
+                    if (!newSubject) return;
+                    const newRoom = prompt("Neuer Raum", entry.room);
+                    if (!newRoom) return;
+                    schedule[index] = { ...entry, time: newTime, subject: newSubject, room: newRoom };
+                    saveData();
+                    renderSchedule();
+                });
+            });
+        }
+
+        function renderTasks() {
+            const container = document.getElementById("task-list");
+            container.innerHTML = "";
+            tasks.forEach((task, index) => {
+                const taskCard = document.createElement("div");
+                taskCard.className = "glass-morph rounded-[28px] p-6 border border-white/10 flex flex-col gap-4 card-hover";
+                taskCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <button class="toggle-done w-10 h-10 rounded-3xl border border-white/10 flex items-center justify-center text-primary ${task.done ? "bg-primary/10" : "bg-white/80"}">
+                                <span class="material-symbols-outlined">${task.done ? "check" : "circle"}</span>
+                            </button>
+                            <div>
+                                <p class="font-black ${task.done ? "line-through text-slate-500" : "text-slate-900"}">${task.title}</p>
+                                <p class="text-slate-600 text-sm mt-2">${task.detail}</p>
+                            </div>
+                        </div>
+                        <button class="delete-task text-slate-500 hover:text-slate-900" data-index="${index}">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-600">
+                        <span>${formatDate(task.due)}</span>
+                        <span>${task.done ? "Erledigt" : "Offen"}</span>
+                    </div>
+                `;
+                container.appendChild(taskCard);
+
+                taskCard.querySelector(".toggle-done").addEventListener("click", () => {
+                    tasks[index].done = !tasks[index].done;
+                    saveData();
+                    renderTasks();
+                    updateOverview();
+                });
+
+                taskCard.querySelector(".delete-task").addEventListener("click", () => {
+                    tasks.splice(index, 1);
+                    saveData();
+                    renderTasks();
+                    updateOverview();
+                });
+            });
+        }
+
+        function renderNotes() {
+            const container = document.getElementById("note-list");
+            container.innerHTML = "";
+            notes.slice().reverse().forEach((note, index) => {
+                const noteCard = document.createElement("div");
+                noteCard.className = "glass-morph rounded-[28px] p-6 border border-white/10 card-hover";
+                noteCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-slate-500 text-xs mb-3">${note.createdAt}</p>
+                            <p class="font-semibold text-slate-900">${note.text}</p>
+                        </div>
+                        <button class="delete-note text-slate-500 hover:text-slate-900" data-index="${index}">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(noteCard);
+
+                noteCard.querySelector(".delete-note").addEventListener("click", () => {
+                    notes.splice(notes.length - 1 - index, 1);
+                    saveData();
+                    renderNotes();
+                });
+            });
+        }
+
+        function renderGrades() {
+            const container = document.getElementById("grade-list");
+            container.innerHTML = "";
+            grades.forEach(grade => {
+                const gradeCard = document.createElement("div");
+                gradeCard.className = "bg-black/20 rounded-[28px] p-6 border border-white/10";
+                gradeCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="font-semibold text-slate-900">${grade.subject}</p>
+                        <p class="text-2xl font-black ${grade.grade <= 2 ? "text-accent" : grade.grade <= 2.5 ? "text-primary" : "text-gold"}">${grade.grade.toFixed(1)}</p>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/10">
+                        <div class="h-2 rounded-full ${grade.grade <= 2 ? "bg-accent" : grade.grade <= 2.5 ? "bg-primary" : "bg-gold"}" style="width:${Math.max(20, 100 - grade.grade * 20)}%"></div>
+                    </div>
+                `;
+                container.appendChild(gradeCard);
+            });
+        }
+
+        function calculateAverage() {
+            const sum = grades.reduce((acc, grade) => acc + grade.grade, 0);
+            return (sum / grades.length).toFixed(2);
+        }
+
+        function getUpcomingDeadlines() {
+            const now = new Date();
+            return tasks
+                .filter(task => !task.done && task.due)
+                .map(task => {
+                    const dueDate = new Date(task.due);
+                    const diffDays = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+                    return { title: task.title, due: task.due, daysLeft: diffDays };
+                })
+                .sort((a, b) => new Date(a.due) - new Date(b.due))
+                .slice(0, 4);
+        }
+
+        function renderCountdowns() {
+            const container = document.getElementById("deadline-list");
+            container.innerHTML = "";
+            const upcoming = getUpcomingDeadlines();
+            if (upcoming.length === 0) {
+                container.innerHTML = `<div class="rounded-[28px] bg-white/80 p-5 border border-slate-200 text-slate-700">Keine bevorstehenden Deadlines. Gut gemacht!</div>`;
+                return;
+            }
+
+            upcoming.forEach(item => {
+                const badgeText = item.daysLeft < 0 ? "Überfällig" : item.daysLeft === 0 ? "Heute" : item.daysLeft === 1 ? "Morgen" : `${item.daysLeft} Tage`;
+                const element = document.createElement("div");
+                element.className = "rounded-[28px] bg-white/80 p-5 border border-slate-200";
+                element.innerHTML = `
+                    <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">${badgeText}</p>
+                    <p class="font-black text-slate-900">${item.title}</p>
+                    <p class="text-slate-600 text-sm mt-2">Fällig am ${formatDate(item.due)}</p>
+                `;
+                container.appendChild(element);
+            });
+        }
+
+        function renderHabits() {
+            const container = document.getElementById("habit-list");
+            container.innerHTML = "";
+            habits.forEach((habit, index) => {
+                const habitCard = document.createElement("div");
+                habitCard.className = "rounded-[28px] bg-white/80 p-5 border border-slate-200 flex items-center justify-between gap-4";
+                habitCard.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-slate-900">${habit.name}</p>
+                        <p class="text-slate-600 text-sm">${habit.done ? "Erledigt" : "Offen"}</p>
+                    </div>
+                    <button class="toggle-habit rounded-full w-12 h-12 ${habit.done ? "bg-accent text-black" : "bg-white text-slate-700"} border border-slate-300 flex items-center justify-center">
+                        <span class="material-symbols-outlined">${habit.done ? "check" : "radio_button_unchecked"}</span>
+                    </button>
+                `;
+                container.appendChild(habitCard);
+
+                habitCard.querySelector(".toggle-habit").addEventListener("click", () => {
+                    habits[index].done = !habits[index].done;
+                    saveData();
+                    renderHabits();
+                    updateOverview();
+                });
+            });
+        }
+
+        function renderTimer() {
+            const display = document.getElementById("timer-display");
+            const label = document.getElementById("timer-label");
+            document.querySelectorAll(".timer-mode").forEach(button => {
+                button.classList.toggle("bg-primary", button.dataset.mode === timerState.mode);
+                button.classList.toggle("text-black", button.dataset.mode === timerState.mode);
+                button.classList.toggle("bg-white/80", button.dataset.mode !== timerState.mode);
+            });
+
+            label.textContent = timerState.mode === "study"
+                ? "Lernphase"
+                : timerState.mode === "shortBreak"
+                ? "Kurze Pause"
+                : "Lange Pause";
+
+            display.textContent = `${String(timerState.minutes).padStart(2, "0")}:${String(timerState.seconds).padStart(2, "0")}`;
+        }
+
+        function setTimerMode(mode) {
+            timerState.mode = mode;
+            if (mode === "study") {
+                timerState.minutes = 25;
+            } else if (mode === "shortBreak") {
+                timerState.minutes = 5;
+            } else {
+                timerState.minutes = 15;
+            }
+            timerState.seconds = 0;
+            timerState.running = false;
+            clearInterval(timerInterval);
+            saveData();
+            renderTimer();
+            updateOverview();
+        }
+
+        function startTimer() {
+            if (timerState.running) return;
+            timerState.running = true;
+            saveData();
+            renderTimer();
+            timerInterval = setInterval(() => {
+                if (timerState.seconds === 0) {
+                    if (timerState.minutes === 0) {
+                        clearInterval(timerInterval);
+                        timerState.running = false;
+                        if (timerState.mode === "study") {
+                            timerState.cycles += 1;
+                        }
+                        saveData();
+                        updateOverview();
+                        return;
+                    }
+                    timerState.minutes -= 1;
+                    timerState.seconds = 59;
+                } else {
+                    timerState.seconds -= 1;
+                }
+                saveData();
+                renderTimer();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            timerState.running = false;
+            clearInterval(timerInterval);
+            saveData();
+            renderTimer();
+            updateOverview();
+        }
+
+        function resetTimer() {
+            setTimerMode(timerState.mode);
+        }
+
+        function getAssistantAnswer(question) {
+            const text = question.toLowerCase();
+            for (const item of assistantResponses) {
+                if (item.patterns.some(pattern => text.includes(pattern))) {
+                    return item.answer;
+                }
+            }
+            return "Sorry, dazu habe ich gerade keinen Tipp. Frag mich z.B. nach Mathe, Deutsch, Biologie oder Prüfungsvorbereitung.";
+        }
+
+        function renderAssistantHints() {
+            document.querySelectorAll(".assistant-suggestion").forEach(button => {
+                button.addEventListener("click", () => {
+                    const suggestion = button.dataset.suggestion;
+                    document.getElementById("assistant-question").value = suggestion;
+                    document.getElementById("ask-assistant").click();
+                });
+            });
+        }
+
+        function updateOverview() {
+            const openTasks = tasks.filter(task => !task.done).length;
+            const nextDeadline = tasks.filter(task => !task.done).sort((a, b) => new Date(a.due) - new Date(b.due))[0];
+            const average = calculateAverage();
+            const completedHabits = habits.filter(habit => habit.done).length;
+            const totalHabits = habits.length;
+
+            document.getElementById("overview-hours").textContent = "5 Stunden";
+            document.getElementById("overview-tasks").textContent = `${openTasks} Aufgaben`;
+            document.getElementById("overview-average").textContent = `Durchschnitt ${average}`;
+            document.getElementById("grade-average").textContent = average;
+            document.getElementById("overview-focus").textContent = timerState.running ? "Fokus läuft" : "Pomodoro bereit";
+            document.getElementById("overview-habits").textContent = `${completedHabits} von ${totalHabits} erledigt`;
+
+            document.getElementById("overview-next-deadline").innerHTML = nextDeadline
+                ? `<div class="bg-white/80 rounded-3xl p-5 border border-slate-200">
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">${nextDeadline.title.split(":")[0]}</p>
+                        <p class="font-black text-lg text-slate-900">${nextDeadline.title}</p>
+                        <p class="text-slate-600 mt-2 text-sm">Fällig am ${formatDate(nextDeadline.due)}</p>
+                   </div>`
+                : `<div class="bg-white/80 rounded-3xl p-5 border border-slate-200">
+                        <p class="font-black text-lg text-slate-900">Keine offenen Aufgaben</p>
+                        <p class="text-slate-600 mt-2 text-sm">Du bist auf dem richtigen Weg.</p>
+                   </div>`;
+        }
+
+        function setupEvents() {
+            document.querySelectorAll(".nav-item").forEach(button => {
+                button.addEventListener("click", () => switchTab(button.dataset.tab));
+            });
+
+            document.getElementById("add-task").addEventListener("click", () => {
+                const title = document.getElementById("new-task-title").value.trim();
+                const detail = document.getElementById("new-task-detail").value.trim();
+                const due = document.getElementById("new-task-date").value;
+                if (!title || !detail || !due) return alert("Bitte alle Felder ausfüllen.");
+                tasks.unshift({ title, detail, due, done: false });
+                saveData();
+                renderTasks();
+                updateOverview();
+                document.getElementById("new-task-title").value = "";
+                document.getElementById("new-task-detail").value = "";
+                document.getElementById("new-task-date").value = "";
+            });
+
+            document.getElementById("add-note").addEventListener("click", () => {
+                const text = document.getElementById("note-input").value.trim();
+                if (!text) return alert("Bitte einen Text eingeben.");
+                const createdAt = new Date().toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+                notes.push({ text, createdAt });
+                saveData();
+                renderNotes();
+                document.getElementById("note-input").value = "";
+            });
+
+            document.getElementById("add-schedule").addEventListener("click", () => {
+                const day = document.getElementById("new-schedule-day").value;
+                const time = document.getElementById("new-schedule-time").value;
+                const subject = document.getElementById("new-schedule-subject").value.trim();
+                const room = document.getElementById("new-schedule-room").value.trim();
+                if (!time || !subject || !room) return alert("Bitte alle Felder ausfüllen.");
+                schedule.push({ day, time, subject, room });
+                saveData();
+                renderSchedule();
+                document.getElementById("new-schedule-time").value = "";
+                document.getElementById("new-schedule-subject").value = "";
+                document.getElementById("new-schedule-room").value = "";
+            });
+
+            document.getElementById("start-now").addEventListener("click", () => switchTab("tasks"));
+            document.getElementById("more-info").addEventListener("click", () => switchTab("plan"));
+            document.getElementById("open-tools").addEventListener("click", () => switchTab("tools"));
+
+            document.getElementById("add-habit").addEventListener("click", () => {
+                const name = document.getElementById("new-habit-name").value.trim();
+                if (!name) return alert("Bitte eine Gewohnheit eingeben.");
+                habits.push({ name, done: false });
+                saveData();
+                renderHabits();
+                updateOverview();
+                document.getElementById("new-habit-name").value = "";
+            });
+
+            document.getElementById("reset-habits").addEventListener("click", () => {
+                habits = habits.map(habit => ({ ...habit, done: false }));
+                saveData();
+                renderHabits();
+                updateOverview();
+            });
+
+            document.querySelectorAll(".timer-mode").forEach(button => {
+                button.addEventListener("click", () => setTimerMode(button.dataset.mode));
+            });
+
+            document.getElementById("start-timer").addEventListener("click", startTimer);
+            document.getElementById("pause-timer").addEventListener("click", pauseTimer);
+            document.getElementById("reset-timer").addEventListener("click", resetTimer);
+
+            document.getElementById("complete-all-tasks").addEventListener("click", () => {
+                tasks = tasks.map(task => ({ ...task, done: true }));
+                saveData();
+                renderTasks();
+                updateOverview();
+            });
+
+            document.getElementById("clear-completed-tasks").addEventListener("click", () => {
+                tasks = tasks.filter(task => !task.done);
+                saveData();
+                renderTasks();
+                updateOverview();
+            });
+
+            document.getElementById("ask-assistant").addEventListener("click", () => {
+                const question = document.getElementById("assistant-question").value.trim();
+                if (!question) return alert("Bitte stelle eine Frage.");
+                const answer = getAssistantAnswer(question);
+                document.getElementById("assistant-response").innerHTML = `
+                    <p class="text-slate-900">${answer}</p>
+                `;
+            });
+
+            renderAssistantHints();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            setupEvents();
+            renderSchedule();
+            renderTasks();
+            renderNotes();
+            renderGrades();
+            renderHabits();
+            renderTimer();
+            renderCountdowns();
+            updateOverview();
+            switchTab("overview");
+        });
+    </script>
+</body>
+</html>
